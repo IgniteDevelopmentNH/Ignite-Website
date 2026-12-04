@@ -281,8 +281,9 @@ async function stepLinks(state, ctx) {
       queue.push({ url: l.href, from: p.url });
     }
   }
-  // Pages we already fetched count as checked links too.
-  const checked = state.pages.filter((p) => p.fetch?.status && p !== state.pages[0]).map((p) => ({ url: p.url, status: p.fetch.status }));
+  // Only links the scan hasn't already fetched: analyzed pages are scored separately in
+  // "Pages load without errors", so counting them here too would penalize one page twice.
+  const checked = [];
   let i = 0;
   const worker = async () => {
     while (i < queue.length) {

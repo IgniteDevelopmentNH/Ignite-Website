@@ -74,6 +74,9 @@ function directives(page) {
 }
 const appliesToGoogle = (who) => who === 'robots' || who === 'googlebot';
 const appliesToBing = (who) => who === 'robots' || who === 'bingbot';
+// Shared by the robots.txt check and every search-crawler check when robots.txt returns a
+// 429 or 5xx. buildReport merges recommendations with the same group into one.
+const ROBOTS_ERROR_FIX = { group: 'robots-error', title: 'Fix the server error on robots.txt', body: 'Your robots.txt returns a server error. While that happens Google treats your whole site as blocked and stops crawling it, which can keep new and updated pages out of search and AI answers, and other crawlers may also stop. Make /robots.txt return the file, or a 404 if you don’t have one.' };
 const isNoindex = (page) => directives(page).some((x) => (x.d === 'noindex' || x.d === 'none') && (appliesToGoogle(x.who) || appliesToBing(x.who)));
 
 export function score(state) {
@@ -103,17 +106,25 @@ export function score(state) {
   else if (robots.kind === 'missing') add('crawlers', 'robots', 'robots.txt is readable', 2, 'pass', 2, [`${robotsEvidence}. With no robots.txt, crawlers treat the whole site as open to crawling.`], null, { note: 'No file is fine. Adding one lets you point crawlers to your sitemap.' });
   else if (robots.kind === 'forbidden') add('crawlers', 'robots', 'robots.txt is readable', 2, 'warn', 1, [`${robotsEvidence}. Google treats this as “no restrictions,” but a blocked robots.txt often means a firewall is turning crawlers away.`], { title: 'Let crawlers read your robots.txt', body: 'Your server refuses requests for robots.txt. Make sure it returns the file (or a plain 404 if you don’t have one), and check that firewall or bot-protection rules aren’t blocking search crawlers.' });
   else if (robots.kind === 'html') add('crawlers', 'robots', 'robots.txt is readable', 2, 'warn', 1, [`${robots.url} returned a web page instead of a plain-text robots.txt file.`], { title: 'Serve a real robots.txt file', body: 'Requests for /robots.txt return an HTML page. Crawlers ignore it, so any rules you meant to set aren’t applied. Serve a plain-text robots.txt, or return a 404 if you don’t need one.' });
-  else if (robots.kind === 'error') add('crawlers', 'robots', 'robots.txt is readable', 2, 'fail', 0, [`${robotsEvidence}. When robots.txt returns a server error, Google pauses crawling the site.`], { title: 'Fix the server error on robots.txt', body: 'Your robots.txt returns a server error. Google stops crawling a site while that happens, which can keep new and updated pages out of search and AI answers. Make /robots.txt return the file, or a 404 if you don’t have one.' }, { critical: true });
+  else if (robots.kind === 'error') add('crawlers', 'robots', 'robots.txt is readable', 2, 'fail', 0, [`${robotsEvidence}. When robots.txt returns a server error, Google pauses crawling the site.`], ROBOTS_ERROR_FIX, { critical: true });
   else add('crawlers', 'robots', 'robots.txt is readable', 2, 'unavailable', 0, [robots.challenge ? 'A firewall or bot-protection page answered instead of your robots.txt.' : `We couldn’t retrieve robots.txt (${robots.error || 'no response'}).`]);
 
   // Judge crawler access on the pages the site itself promotes: the homepage, its navigation
   // and its sitemap. Blocking other pages (tag archives, search results) is often deliberate.
   const knownPaths = [...new Set([pathOf(homeUrl), ...pages.filter((p) => p.source === 'nav' || p.source === 'input' || p.inSitemap).map((p) => pathOf(p.url))])];
   const rules = robots.kind === 'ok' ? robots.rules : null;
+  // A 429 or 5xx robots.txt: Google treats the whole site as disallowed while the error lasts,
+  // so no search crawler is counted as allowed. One shared recommendation covers all of them.
+  const robotsDown = robots.kind === 'error';
   const crawlerTable = [];
   for (const c of SEARCH_CRAWLERS) {
     const label = `${c.token} can crawl your pages (${c.product})`;
     if (!robotsKnown) { add('crawlers', `bot-${c.token}`, label, c.weight, 'unavailable', 0, ['robots.txt could not be checked.']); crawlerTable.push({ ...c, kind: 'search', allowed: null }); continue; }
+    if (robotsDown) {
+      add('crawlers', `bot-${c.token}`, label, c.weight, 'eval', 0, [`${robotsEvidence}. Google treats a site as fully blocked while its robots.txt returns a server error, and other crawlers may also stop.`], ROBOTS_ERROR_FIX, { critical: c.weight >= 3 });
+      crawlerTable.push({ ...c, kind: 'search', allowed: false });
+      continue;
+    }
     const results = knownPaths.map((p) => ({ p, ...isAllowed(rules, c.token, p) }));
     const blocked = results.filter((x) => !x.allowed);
     const f = (results.length - blocked.length) / results.length;
@@ -126,6 +137,7 @@ export function score(state) {
   }
   for (const c of INFO_CRAWLERS) {
     if (!robotsKnown) { crawlerTable.push({ ...c, allowed: null }); continue; }
+    if (robotsDown) { crawlerTable.push({ ...c, allowed: false }); continue; }
     const results = knownPaths.map((p) => isAllowed(rules, c.token, p));
     const blockedN = results.filter((x) => !x.allowed).length;
     crawlerTable.push({ ...c, allowed: blockedN === 0 ? true : blockedN === results.length ? false : 'partial' });
@@ -406,7 +418,10 @@ export function score(state) {
     else add('links', 'count', 'The homepage links to your other pages', 2, 'eval', internal.length >= 5 ? 2 : internal.length >= 2 ? 1 : 0, [`The homepage links to ${plural(internal.length, 'other page')} on your site with crawlable links.`],
       { title: 'Link to your key pages from the homepage', body: 'Crawlers find pages by following ordinary <a href> links. Link to your main service, about and contact pages from the homepage navigation or body, not only through scripts, buttons or forms.' });
     const lc = state.links;
-    const checked = (lc?.checked || []).filter((x) => x.status && ![401, 403, 429].includes(x.status));
+    // Pages the scan already fetched are scored in "Pages load without errors". Leave them out
+    // here so one failing page doesn't cost points twice; this check covers the extra links.
+    const pageUrls = new Set(pages.map((p) => p.url));
+    const checked = (lc?.checked || []).filter((x) => x.status && ![401, 403, 429].includes(x.status) && !pageUrls.has(x.url));
     if (!lc || !checked.length) add('links', 'broken', 'Links between your pages work', 2, lc ? 'na' : 'unavailable', 0, [lc ? 'No other internal links to check.' : 'Link checking did not run.']);
     else {
       const broken = checked.filter((x) => x.status >= 400);
@@ -490,14 +505,26 @@ function buildReport(state, checks, crawlerTable) {
 
   // Points are reported on the 100-point scale of this assessment.
   const scale = !withheld && evaluatedMax ? 100 / evaluatedMax : 1;
-  const recs = checks
+  const merged = [];
+  const byGroup = new Map();
+  checks
     .filter((c) => c.fix && (c.status === 'fail' || c.status === 'warn' || (c.status === 'na' && c.fix)))
-    .map((c, order) => {
+    .forEach((c) => {
       const lost = c.status === 'na' ? 0 : c.max - c.earned;
+      // Checks that share a fix group (one cause, several checks) become one recommendation
+      // carrying all the points they lost. It keeps the first check's text and evidence.
+      const prev = c.fix.group && byGroup.get(c.fix.group);
+      if (prev) { prev.lost += lost; prev.critical = prev.critical || c.critical; return; }
+      const r = { cat: c.cat, lost, critical: c.critical, title: c.fix.title, body: c.fix.body, category: CATEGORIES.find((x) => x.id === c.cat).name, check: c.label, evidence: c.evidence.slice(0, 4), optional: c.status === 'na', order: merged.length };
+      if (c.fix.group) byGroup.set(c.fix.group, r);
+      merged.push(r);
+    });
+  const recs = merged
+    .map(({ cat, lost, critical, ...r }) => {
       const points = r1(lost * scale);
-      let priority = c.critical || points >= 3 ? 'high' : points >= 1.5 ? 'medium' : 'low';
-      if (c.cat === 'answers' && priority === 'high') priority = 'medium';
-      return { priority, points, title: c.fix.title, body: c.fix.body, category: CATEGORIES.find((x) => x.id === c.cat).name, check: c.label, evidence: c.evidence.slice(0, 4), optional: c.status === 'na', order };
+      let priority = critical || points >= 3 ? 'high' : points >= 1.5 ? 'medium' : 'low';
+      if (cat === 'answers' && priority === 'high') priority = 'medium';
+      return { priority, points, ...r };
     })
     .sort((a, b) => ['high', 'medium', 'low'].indexOf(a.priority) - ['high', 'medium', 'low'].indexOf(b.priority) || b.points - a.points || a.order - b.order)
     .map(({ order, ...r }) => r);
