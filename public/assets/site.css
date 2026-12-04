@@ -563,10 +563,9 @@ html:not(.js) .tm-m, html:not(.js) .tm-new { opacity: 1; animation: none; }
 
 /* Keep the full nav on one line between the phone menu and desktop widths. */
 @media (min-width: 781px) and (max-width: 1040px) {
-  .nav-logo { flex: none; }
   .nav-logo img { height: 24px; }
-  .nav-links { gap: clamp(.6rem, 1.3vw, .95rem); }
-  .nav-links a:not(.nav-cta) { font-size: clamp(.64rem, 1.05vw, .7rem); letter-spacing: .05em; white-space: nowrap; }
+  .nav-links { gap: .95rem; }
+  .nav-links a:not(.nav-cta) { font-size: .7rem; letter-spacing: .06em; }
   .nav-cta { padding: .55rem .7rem; font-size: .66rem; letter-spacing: .05em; white-space: nowrap; }
 }
 
@@ -584,8 +583,7 @@ html:not(.js) .tm-m, html:not(.js) .tm-new { opacity: 1; animation: none; }
   .why .why-i.pf-more { margin-top: 1.2rem; }
 }
 
-/* ---------- Nav item and home teaser ---------- */
-.nav-links a.nav-tool { color: var(--orange); }
+/* ---------- Home teaser ---------- */
 .home-tool { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: center; padding: clamp(1.6rem, 3.4vw, 3rem); border-radius: 6px; background: radial-gradient(70% 120% at 100% 0%, rgba(255, 107, 0, .16), transparent 70%), var(--panel); box-shadow: inset 0 0 0 1px var(--line-2); }
 .home-tool h2 { font-size: clamp(2.3rem, 4.4vw, 4.4rem); }
 .home-tool p { margin-top: .8rem; max-width: 60ch; color: var(--gray-light); }
@@ -596,6 +594,3 @@ html:not(.js) .tm-m, html:not(.js) .tm-new { opacity: 1; animation: none; }
 .report-opt[hidden] { display: none; }
 .check { display: flex; align-items: flex-start; gap: .7rem; padding: .9rem 1rem; border-radius: 4px; background: rgba(255, 107, 0, .08); box-shadow: inset 0 0 0 1px rgba(255, 107, 0, .35); font-size: .92rem !important; font-weight: 400 !important; line-height: 1.45; cursor: pointer; }
 .check input { flex: none; width: 1.05rem; height: 1.05rem; margin-top: .15rem; accent-color: var(--orange); }
-@media (max-width: 780px) {
-  .nav-links a.nav-tool { font-size: min(3.8rem, 10vw); }
-}

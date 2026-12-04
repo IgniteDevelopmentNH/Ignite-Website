@@ -5,6 +5,9 @@
   "name": "ignite-site",
   "main": "worker/index.js",
   "compatibility_date": "2026-07-13",
+  // Outbound fetch() goes through Cloudflare's public front door, as for any visitor. Without this,
+  // a scan of ignitedevelopment.net itself goes to a non-existent origin server and fails with 522.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "observability": { "enabled": true },
   "assets": {
     "directory": ".",

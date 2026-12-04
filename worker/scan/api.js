@@ -75,8 +75,10 @@ async function start(request, env, url) {
     throw err;
   }
 
+  // Reuse a recent report, but not one without a grade: those are often a temporary outage, so retest.
   const cached = await env.DB.prepare(`SELECT id, status, updated_at FROM scans WHERE cache_key = ? AND created_at > ?
-    AND (status = 'done' OR updated_at > ?) ORDER BY created_at DESC LIMIT 1`)
+    AND (status = 'done' OR updated_at > ?)
+    AND (report IS NULL OR json_extract(report, '$.withheld') IS NULL) ORDER BY created_at DESC LIMIT 1`)
     .bind(key, now - CACHE_HOURS * 3600e3, now - STALE_MINUTES * 60e3).first();
   if (cached) {
     const row = await env.DB.prepare('SELECT * FROM scans WHERE id = ?').bind(cached.id).first();
