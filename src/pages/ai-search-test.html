@@ -37,18 +37,9 @@
   <div class="wrap">
     <span class="kick rv">How the test works</span>
     <h2 class="h-lg" id="checksTitle" data-split>What we <em>check.</em></h2>
-    <p class="deep-lead rv">Enter your address and our tester reads your website much as an AI search crawler would: your robots.txt, sitemap, homepage and up to nine more pages, plus a sample of internal links. It runs more than 40 specific checks in ten categories, each grounded in published guidance from Google, Microsoft, OpenAI, Perplexity, Anthropic and Apple. It doesn’t use AI to grade you. The same website gets the same results.</p>
+    <p class="deep-lead rv">Enter your address and our tester reads your website much as an AI search crawler would: your robots.txt, sitemap, homepage and up to nine more pages, plus a sample of internal links. It chooses pages to represent your site (services, about, contact, locations and more), removes menus, footers and repeated text, and runs {{astchecks}} specific checks in twelve categories. Each check is labeled as a documented requirement from Google, Microsoft, OpenAI, Perplexity, Anthropic or Apple, a recommended practice, or one of our own indicators. It doesn’t use AI to grade you. The same website gets the same results.</p>
     <ol class="ast-cats rv">
-      <li><b>AI search crawler access</b><span>20 pts</span><p>Whether robots.txt and page directives let the crawlers behind Google AI Overviews, Bing and Copilot, ChatGPT search, Perplexity, Claude and Apple read your pages. Blocking AI <em>training</em> crawlers like GPTBot or Google-Extended is your choice and never costs points.</p></li>
-      <li><b>Structured data</b><span>15 pts</span><p>Valid schema.org JSON-LD describing your business: name, website, contact details, location and profiles.</p></li>
-      <li><b>Titles and descriptions</b><span>10 pts</span><p>Unique page titles, meta descriptions and canonical URLs.</p></li>
-      <li><b>Page structure and headings</b><span>10 pts</span><p>A main heading on every page, headings in a logical order, main content and navigation marked up, the page language and image alt text.</p></li>
-      <li><b>Sitemap and indexability</b><span>10 pts</span><p>A valid XML sitemap that robots.txt points to, and no “noindex” on pages that should be found.</p></li>
-      <li><b>Content access and rendering</b><span>10 pts</span><p>HTTPS, error-free pages, and real content in the HTML rather than built later by JavaScript.</p></li>
-      <li><b>Business identity and contact info</b><span>10 pts</span><p>Your business name, how to reach you, what you do, where you work and links to your official profiles.</p></li>
-      <li><b>Basic performance signals</b><span>5 pts</span><p>Server response, page weight, compression and render-blocking scripts. This is a quick check, not a full speed test.</p></li>
-      <li><b>Internal linking</b><span>5 pts</span><p>Crawlable links to your key pages, links that work and link text that says where it goes.</p></li>
-      <li><b>Question-and-answer content</b><span>5 pts</span><p>Customer questions answered directly, and lists and tables marked up properly.</p></li>
+{{astcats}}
     </ol>
   </div>
 </section>
@@ -58,15 +49,16 @@
     <div>
       <span class="kick rv">Scoring</span>
       <h2 class="h-md" id="scoreTitle" data-split>How your grade is <em>calculated.</em></h2>
-      <p class="deep-lead rv">Each check is worth a set number of points. Your score is the percentage of available points you earned, out of 100. Grades follow a standard scale: 90 and up is an A, 80s a B, 70s a C, 60s a D and below 60 an F.</p>
-      <p class="deep-lead rv">If we can’t complete a check, for example because a firewall blocks our tester, it doesn’t count against you. It’s left out and lowers the report’s coverage instead. If we can’t analyze your homepage, or cover less than 70% of the checks, we show what we found but withhold the overall grade.</p>
+      <p class="deep-lead rv">Each check is worth a set number of points. Your score is the percentage of the points we could verify that you earned, out of 100. Grades follow a standard scale (90 and up is an A, 80s a B, 70s a C, 60s a D, below 60 an F), and ratings run from Significant Improvement Needed (below 50) through Needs Improvement, Good, Strong (85+) and Exceptional (95+).</p>
+      <p class="deep-lead rv">If we can’t verify a check, for example because a firewall blocks our tester, it earns no points and costs none. It lowers the report’s coverage and widens its score range instead, and a score is never shown as 100 while anything is unverified. At 90% coverage or more the grade is definitive; from 70% it’s provisional; below 70%, or if we can’t analyze your homepage, we withhold the grade and show what we found.</p>
+      <p class="deep-lead rv">A few problems keep a site out of AI search no matter how good the rest is: a robots.txt that returns server errors, a homepage marked noindex, Google or most AI search crawlers blocked, or content that only appears with JavaScript. These cap the score, and the report says why. Blocking one AI platform alone, or any AI training crawler, never caps it.</p>
     </div>
     <ul class="ast-legend rv" aria-label="Result types">
       <li><i class="st st-pass" aria-hidden="true"></i><b>Passed</b> Meets the check in full.</li>
-      <li><i class="st st-warn" aria-hidden="true"></i><b>Warning</b> Partly met. Partial credit.</li>
+      <li><i class="st st-warn" aria-hidden="true"></i><b>Partial credit</b> Partly met.</li>
       <li><i class="st st-fail" aria-hidden="true"></i><b>Failed</b> Not met. No credit.</li>
-      <li><i class="st st-unavailable" aria-hidden="true"></i><b>Couldn’t check</b> We couldn’t verify it. Not scored, and lowers coverage.</li>
-      <li><i class="st st-na" aria-hidden="true"></i><b>Not applicable</b> Doesn’t apply to your site. Not scored.</li>
+      <li><i class="st st-unavailable" aria-hidden="true"></i><b>Couldn’t verify</b> Not scored. Lowers coverage and widens the score range.</li>
+      <li><i class="st st-na" aria-hidden="true"></i><b>Not applicable</b> Doesn’t apply to your site, for a stated reason. Not scored.</li>
     </ul>
   </div>
 </section>
@@ -115,11 +107,11 @@
       </article>
       <article class="rv">
         <h3>Will structured data or FAQ content get me into AI answers?</h3>
-        <p>Not on its own. Structured data and question-and-answer content make your site easier for machines to understand, and that’s why we check them. No markup guarantees that an AI tool will feature or recommend your business.</p>
+        <p>Not on its own. Structured data and clearly answered questions make your site easier for machines to understand, and that’s why we check them. You don’t need a separate FAQ page: answering real questions where they come up, on your service pages for example, counts just as much. No markup guarantees that an AI tool will feature or recommend your business.</p>
       </article>
       <article class="rv">
         <h3>Why couldn’t my website be fully analyzed?</h3>
-        <p>Some sites use firewalls or bot protection that turn away automated visitors, and some ask crawlers like ours not to visit in robots.txt, which we respect. When that happens we tell you what we couldn’t check, leave it out of your score and show the report’s coverage. If AI crawlers get the same treatment, it’s worth reviewing your security settings.</p>
+        <p>Some sites use firewalls or bot protection that turn away automated visitors, and some ask crawlers like ours not to visit in robots.txt, which we respect. When that happens we tell you what we couldn’t verify, leave it out of your score, and show the report’s coverage and the range your score could fall in. If AI crawlers get the same treatment, it’s worth reviewing your security settings.</p>
       </article>
       <article class="rv">
         <h3>What happens to the address I enter?</h3>

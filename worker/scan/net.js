@@ -207,17 +207,25 @@ async function readCapped(res, maxBytes) {
   return { bytes: out, truncated };
 }
 
-// Fetches a URL safely. Returns { ok, status, url, hops, headers, body, bytes, truncated, ms, error }.
+// Fetches a URL safely. Returns { ok, status, url, hops, headers, body, bytes, truncated, ms, ttfb, dnsMs, error }.
+//   ms     total time, including our DNS safety lookups and every redirect hop
+//   ttfb   time from sending the final request to receiving its response headers (server response time)
+//   dnsMs  time spent in our DNS-over-HTTPS safety checks
+// With raw: true, body is a Uint8Array instead of text (used for gzip sitemaps).
 // Network failures come back as { error } rather than throwing, so callers can mark checks
 // "unavailable" instead of failing them. Policy violations (private hosts, bad schemes) throw.
-export async function safeFetch(input, ctx, { method = 'GET', maxBytes = 2_000_000, timeout = 9000, accept = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5', read = true } = {}) {
+export async function safeFetch(input, ctx, { method = 'GET', maxBytes = 2_000_000, timeout = 9000, accept = 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5', read = true, raw = false } = {}) {
   let url = input instanceof URL ? new URL(input) : new URL(input);
   const hops = [];
   const started = Date.now();
+  let dnsMs = 0;
   for (let hop = 0; hop <= MAX_HOPS; hop++) {
     const host = checkUrl(url);
+    const d0 = Date.now();
     await assertPublicHost(host, ctx);
+    dnsMs += Date.now() - d0;
     let res;
+    const sent = Date.now();
     try {
       res = await ctx.fetch(url.href, {
         method,
@@ -227,7 +235,7 @@ export async function safeFetch(input, ctx, { method = 'GET', maxBytes = 2_000_0
       });
     } catch (err) {
       const timedOut = err && (err.name === 'TimeoutError' || err.name === 'AbortError');
-      return { error: timedOut ? 'timeout' : 'network', hops, url: url.href, ms: Date.now() - started };
+      return { error: timedOut ? 'timeout' : 'network', hops, url: url.href, ms: Date.now() - started, dnsMs };
     }
     const location = res.headers.get('location');
     if (res.status >= 300 && res.status < 400 && location) {
@@ -240,21 +248,22 @@ export async function safeFetch(input, ctx, { method = 'GET', maxBytes = 2_000_0
       url = next;
       continue;
     }
+    const ttfb = Date.now() - sent;
     const ms = Date.now() - started;
     const headers = {};
     for (const [k, v] of res.headers) headers[k.toLowerCase()] = v;
     if (!read || method === 'HEAD') {
       try { await res.body?.cancel(); } catch {}
-      return { ok: res.ok, status: res.status, url: url.href, hops, headers, ms, body: '', bytes: 0, truncated: false };
+      return { ok: res.ok, status: res.status, url: url.href, hops, headers, ms, ttfb, dnsMs, body: '', bytes: 0, truncated: false };
     }
     let body;
     try {
       body = await readCapped(res, maxBytes);
     } catch {
-      return { error: 'network', hops, url: url.href, status: res.status, headers, ms };
+      return { error: 'network', hops, url: url.href, status: res.status, headers, ms, ttfb, dnsMs };
     }
-    const text = new TextDecoder('utf-8', { fatal: false }).decode(body.bytes);
-    return { ok: res.ok, status: res.status, url: url.href, hops, headers, ms, body: text, bytes: body.bytes.byteLength, truncated: body.truncated };
+    const out = raw ? body.bytes : new TextDecoder('utf-8', { fatal: false }).decode(body.bytes);
+    return { ok: res.ok, status: res.status, url: url.href, hops, headers, ms, ttfb, dnsMs, body: out, bytes: body.bytes.byteLength, truncated: body.truncated };
   }
   return { error: 'too-many-redirects', hops, url: url.href };
 }
@@ -266,4 +275,16 @@ export function looksLikeChallenge(res) {
   if (h['cf-mitigated'] === 'challenge') return true;
   if ((res.status === 403 || res.status === 503 || res.status === 429) && /just a moment|attention required|captcha|access denied|are you a robot|verify you are human|ddos protection/i.test(String(res.body || '').slice(0, 20000))) return true;
   return false;
+}
+
+// Decompresses gzip bytes, stopping at maxBytes of output. Returns { text, truncated }, or null if
+// the data isn't valid gzip. DecompressionStream is native in Workers (and Node 18+).
+export async function gunzipCapped(bytes, maxBytes) {
+  try {
+    const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+    const { bytes: out, truncated } = await readCapped({ body: stream }, maxBytes);
+    return { text: new TextDecoder('utf-8', { fatal: false }).decode(out), truncated };
+  } catch {
+    return null;
+  }
 }

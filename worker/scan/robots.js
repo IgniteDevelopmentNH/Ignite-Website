@@ -10,6 +10,7 @@ export const ROBOTS_MAX_BYTES = 500 * 1024;
 
 export function parseRobots(text) {
   const groups = []; // { agents: [], rules: [{ allow, path }] }
+  let recognized = 0; // lines with a directive we understand (used to detect malformed files)
   const sitemaps = [];
   let current = null;
   let lastWasAgent = false;
@@ -20,6 +21,7 @@ export function parseRobots(text) {
     if (!m) continue;
     const key = m[1].toLowerCase();
     const value = m[2].trim();
+    if (['user-agent', 'allow', 'disallow', 'sitemap', 'crawl-delay', 'host', 'clean-param'].includes(key)) recognized++;
     if (key === 'user-agent') {
       if (!current || !lastWasAgent) { current = { agents: [], rules: [] }; groups.push(current); }
       current.agents.push(value.toLowerCase().split('/')[0].trim());
@@ -34,7 +36,7 @@ export function parseRobots(text) {
       current.rules.push({ allow: key === 'allow', path: value });
     }
   }
-  return { groups, sitemaps };
+  return { groups, sitemaps, recognized };
 }
 
 // Keep only the groups that matter for the crawlers we report on, so a scan's saved state stays small.

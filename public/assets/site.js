@@ -82,7 +82,7 @@
           if (!report) return prefill('');
           let host = report.url;
           try { host = new URL(report.finalUrl || report.url).hostname.replace(/^www\./, ''); } catch {}
-          const scoreText = report.score === null ? 'grade withheld' : `${report.score}/100, ${report.grade}`;
+          const scoreText = report.score === null ? 'grade withheld' : `${report.score}/100, ${report.grade}${report.status === 'provisional' ? ', provisional' : ''}`;
           const opt = $('#reportOpt');
           const box = $('#reportShare');
           const field = $('#reportField');

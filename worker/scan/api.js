@@ -10,13 +10,14 @@
 
 import { normalizeInput, assertPublicHost, ScanError } from './net.js';
 import { newState, runStep, progress } from './crawl.js';
+import { REPORT_VERSION } from './spec.js';
 
 const CACHE_HOURS = 6; // the same address within this window returns the saved report
 const REPORT_DAYS = 30;
 const STALE_MINUTES = 10; // unfinished scans older than this are abandoned
 const PER_IP_10MIN = 5;
 const PER_IP_DAY = 25;
-const MAX_STEPS = 16;
+const MAX_STEPS = 20;
 
 let schemaReady = false;
 
@@ -75,10 +76,12 @@ async function start(request, env, url) {
     throw err;
   }
 
-  // Reuse a recent report, but not one without a grade: those are often a temporary outage, so retest.
+  // Reuse a recent report, but not one without a definitive grade: those are often a temporary
+  // outage, so retest. The cache key carries the methodology version, so reports made under an
+  // older methodology are never reused for a new test (they stay readable by their own link).
   const cached = await env.DB.prepare(`SELECT id, status, updated_at FROM scans WHERE cache_key = ? AND created_at > ?
     AND (status = 'done' OR updated_at > ?)
-    AND (report IS NULL OR json_extract(report, '$.withheld') IS NULL) ORDER BY created_at DESC LIMIT 1`)
+    AND (report IS NULL OR (json_extract(report, '$.withheld') IS NULL AND IFNULL(json_extract(report, '$.status'), '') <> 'provisional')) ORDER BY created_at DESC LIMIT 1`)
     .bind(key, now - CACHE_HOURS * 3600e3, now - STALE_MINUTES * 60e3).first();
   if (cached) {
     const row = await env.DB.prepare('SELECT * FROM scans WHERE id = ?').bind(cached.id).first();
@@ -122,6 +125,11 @@ async function step(request, env, url, id) {
   }
 
   const state = JSON.parse(row.state);
+  // A scan started under an older methodology can't be finished by this engine.
+  if (state.v !== REPORT_VERSION) {
+    await env.DB.prepare("UPDATE scans SET status = 'failed', updated_at = ? WHERE id = ?").bind(Date.now(), id).run();
+    return json({ error: 'The test was updated while this scan was running. Please run it again.' }, 410);
+  }
   const ctx = makeContext();
   const began = Date.now();
   try {
@@ -143,7 +151,7 @@ async function step(request, env, url, id) {
     const fresh = await env.DB.prepare('SELECT * FROM scans WHERE id = ?').bind(id).first();
     return json(payload(fresh));
   }
-  if (done) console.log(JSON.stringify({ event: 'ai_scan_done', host: row.host, score: report.score, pages: report.pagesAnalyzed, coverage: report.coverage }));
+  if (done) console.log(JSON.stringify({ event: 'ai_scan_done', host: row.host, methodology: report.methodology, score: report.score, status: report.status, pages: report.pagesAnalyzed, coverage: report.coverage }));
   else console.log(JSON.stringify({ event: 'ai_scan_step', host: row.host, phase: state.phase, ms: Date.now() - began, subrequests: ctx.requests }));
   return json(done ? { id, status: 'done', report } : { id, status: 'running', progress: progress(state) });
 }
@@ -173,7 +181,7 @@ function makeContext() {
 }
 
 function cacheKey(url) {
-  return `${url.protocol}//${url.hostname.toLowerCase()}${url.pathname.replace(/\/+$/, '') || '/'}${url.search}`;
+  return `v${REPORT_VERSION}:${url.protocol}//${url.hostname.toLowerCase()}${url.pathname.replace(/\/+$/, '') || '/'}${url.search}`;
 }
 
 function sameOrigin(request, url) {
