@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free AI Search Readiness Test | AI SEO Checker | Ignite Development</title>
+<meta name="description" content="Free AI SEO checker: see how ready your website is for ChatGPT, Google AI Overviews, Gemini and Perplexity, with a score and prioritized fixes. No signup.">
+
+<link rel="canonical" href="https://ignitedevelopment.net/ai-search-test">
+<meta name="theme-color" content="#080807">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ignite Development">
+<meta property="og:title" content="Free AI Search Readiness Test | AI SEO Checker | Ignite Development">
+<meta property="og:description" content="Free AI SEO checker: see how ready your website is for ChatGPT, Google AI Overviews, Gemini and Perplexity, with a score and prioritized fixes. No signup.">
+<meta property="og:url" content="https://ignitedevelopment.net/ai-search-test">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png?v=0b97789642">
+<link rel="icon" type="image/png" sizes="64x64" href="/assets/img/favicon-64.png?v=0b97789642">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/apple-touch-icon.png?v=0b97789642">
+<link rel="preload" href="/assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="/assets/site.css?v=0b97789642">
+<script src="/assets/site.js?v=0b97789642" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Ignite Development LLC","url":"https://ignitedevelopment.net/","slogan":"Software Built Around Your Business.","email":"contact@ignitedevelopment.net","address":{"@type":"PostalAddress","addressRegion":"NH","addressCountry":"US"},"founder":[{"@type":"Person","name":"Josh Berry"},{"@type":"Person","name":"Will Bertoncini"}]}</script>
+<link rel="stylesheet" href="/assets/aiscan.css?v=0b97789642">
+<script src="/assets/aiscan.js?v=0b97789642" defer></script>
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free AI Search Readiness Test">
+<meta name="twitter:description" content="See how ready your website is for AI search, with a score and prioritized fixes. Free, no signup.">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <a href="/" class="nav-logo" aria-label="Ignite Development home"><img src="/assets/img/logo.webp" alt="Ignite Development" width="576" height="88"></a>
+  <button class="nav-btn" id="navBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Menu"><span></span><span></span></button>
+  <nav class="nav-links" id="navLinks" aria-label="Main">
+    <a href="/services">Services</a>
+    <a href="/portfolio">Portfolio</a>
+    <a href="/approach">Approach</a>
+    <a href="/pricing">Pricing</a>
+    <a href="/about">About</a>
+    <a href="/ai-search-test" class="nav-tool" aria-current="page">Free AI Search Test</a>
+    <a href="/contact" class="nav-cta">Start a Conversation</a>
+  </nav>
+</header>
+<main id="main">
+<section class="phero ast-hero" aria-labelledby="astTitle">
+  <span class="kick">Free tool &middot; AI search readiness test</span>
+  <h1 class="h-xl" id="astTitle" data-split>Is Your Website Ready for <em>AI Search?</em></h1>
+  <p class="lead">More customers are asking ChatGPT, Gemini and Perplexity to find businesses. Those tools can only recommend what they can access and understand. Find out how ready your website is with our free assessment.</p>
+  <form class="ast-form" id="astForm" novalidate>
+    <label class="sr" for="astUrl">Website address</label>
+    <div class="ast-field">
+      <input id="astUrl" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="Enter your website URL" maxlength="2000" required aria-describedby="astError astNote">
+      <button class="btn" type="submit" id="astGo">Get My Free Score <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+    </div>
+    <p class="ast-error" id="astError" role="alert"></p>
+    <ul class="ast-trust" id="astNote">
+      <li>100% Free</li>
+      <li>No Signup Required</li>
+      <li>Actionable Recommendations</li>
+    </ul>
+  </form>
+  <noscript><p class="ast-noscript">The test runs in your browser, so it needs JavaScript. You can still read how it works below, or <a href="/contact">contact us</a> for a review.</p></noscript>
+</section>
+
+<section class="ast-run wrap" id="astRun" hidden aria-labelledby="astRunTitle">
+  <div class="ast-run-card">
+    <span class="kick">Analyzing</span>
+    <h2 id="astRunTitle" class="ast-run-host">your website</h2>
+    <div class="ast-bar" role="progressbar" aria-label="Analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+    <p class="ast-run-label" id="astRunLabel" aria-live="polite">Starting&hellip;</p>
+    <ol class="ast-run-pages" id="astRunPages" aria-label="Pages"></ol>
+  </div>
+</section>
+
+<section class="ast-results wrap" id="astResults" hidden tabindex="-1" aria-label="Your results"></section>
+
+<section class="ast-cta" id="astCta" hidden aria-labelledby="astCtaTitle"></section>
+
+<section class="sec ast-info" aria-labelledby="checksTitle">
+  <div class="wrap">
+    <span class="kick rv">How the test works</span>
+    <h2 class="h-lg" id="checksTitle" data-split>What we <em>check.</em></h2>
+    <p class="deep-lead rv">Enter your address and our tester reads your website much as an AI search crawler would: your robots.txt, sitemap, homepage and up to nine more pages, plus a sample of internal links. It runs more than 40 specific checks in ten categories, each grounded in published guidance from Google, Microsoft, OpenAI, Perplexity, Anthropic and Apple. It doesn’t use AI to grade you. The same website gets the same results.</p>
+    <ol class="ast-cats rv">
+      <li><b>AI search crawler access</b><span>20 pts</span><p>Whether robots.txt and page directives let the crawlers behind Google AI Overviews, Bing and Copilot, ChatGPT search, Perplexity, Claude and Apple read your pages. Blocking AI <em>training</em> crawlers like GPTBot or Google-Extended is your choice and never costs points.</p></li>
+      <li><b>Structured data</b><span>15 pts</span><p>Valid schema.org JSON-LD describing your business: name, website, contact details, location and profiles.</p></li>
+      <li><b>Titles and descriptions</b><span>10 pts</span><p>Unique page titles, meta descriptions and canonical URLs.</p></li>
+      <li><b>Page structure and headings</b><span>10 pts</span><p>A main heading on every page, headings in a logical order, main content and navigation marked up, the page language and image alt text.</p></li>
+      <li><b>Sitemap and indexability</b><span>10 pts</span><p>A valid XML sitemap that robots.txt points to, and no “noindex” on pages that should be found.</p></li>
+      <li><b>Content access and rendering</b><span>10 pts</span><p>HTTPS, error-free pages, and real content in the HTML rather than built later by JavaScript.</p></li>
+      <li><b>Business identity and contact info</b><span>10 pts</span><p>Your business name, how to reach you, what you do, where you work and links to your official profiles.</p></li>
+      <li><b>Basic performance signals</b><span>5 pts</span><p>Server response, page weight, compression and render-blocking scripts. This is a quick check, not a full speed test.</p></li>
+      <li><b>Internal linking</b><span>5 pts</span><p>Crawlable links to your key pages, links that work and link text that says where it goes.</p></li>
+      <li><b>Question-and-answer content</b><span>5 pts</span><p>Customer questions answered directly, and lists and tables marked up properly.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec deep-panel ast-info" aria-labelledby="scoreTitle">
+  <div class="wrap deep-g">
+    <div>
+      <span class="kick rv">Scoring</span>
+      <h2 class="h-md" id="scoreTitle" data-split>How your grade is <em>calculated.</em></h2>
+      <p class="deep-lead rv">Each check is worth a set number of points. Your score is the percentage of available points you earned, out of 100. Grades follow a standard scale: 90 and up is an A, 80s a B, 70s a C, 60s a D and below 60 an F.</p>
+      <p class="deep-lead rv">If we can’t complete a check, for example because a firewall blocks our tester, it doesn’t count against you. It’s left out and lowers the report’s coverage instead. If we can’t analyze your homepage, or cover less than 70% of the checks, we show what we found but withhold the overall grade.</p>
+    </div>
+    <ul class="ast-legend rv" aria-label="Result types">
+      <li><i class="st st-pass" aria-hidden="true"></i><b>Passed</b> Meets the check in full.</li>
+      <li><i class="st st-warn" aria-hidden="true"></i><b>Warning</b> Partly met. Partial credit.</li>
+      <li><i class="st st-fail" aria-hidden="true"></i><b>Failed</b> Not met. No credit.</li>
+      <li><i class="st st-unavailable" aria-hidden="true"></i><b>Couldn’t check</b> We couldn’t verify it. Not scored, and lowers coverage.</li>
+      <li><i class="st st-na" aria-hidden="true"></i><b>Not applicable</b> Doesn’t apply to your site. Not scored.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec ast-info" aria-labelledby="limitsTitle">
+  <div class="wrap deep-g">
+    <div>
+      <span class="kick rv">Know the limits</span>
+      <h2 class="h-md" id="limitsTitle" data-split>What this score is, <em>and isn’t.</em></h2>
+      <p class="deep-lead rv">The AI Search Readiness Score is Ignite Development’s own assessment of how prepared your website is for AI search, based on characteristics we can observe and documented best practices. It is not a ranking or metric from OpenAI, Google, Perplexity or any other AI platform, and it doesn’t measure how often AI tools actually mention or recommend you.</p>
+      <p class="deep-lead rv">A high score doesn’t guarantee that your business will appear in AI-generated answers. It means your website isn’t standing in the way.</p>
+    </div>
+    <div class="rv">
+      <h3 class="ast-sub">What else affects AI visibility</h3>
+      <ul class="points">
+        <li><b>Reputation and reviews</b>What customers say about you on Google, Yelp and elsewhere.</li>
+        <li><b>Backlinks and mentions</b>Other websites, directories and publications that link to or mention you.</li>
+        <li><b>Authority in your industry</b>How established and trusted you are in your field.</li>
+        <li><b>Search engine indexing</b>Whether Google and Bing have actually indexed your pages.</li>
+        <li><b>Competition and relevance</b>Who else answers the same question, and how well your content matches what people ask.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec deep-panel ast-info ast-faq" aria-labelledby="faqTitle">
+  <div class="wrap">
+    <span class="kick rv">Questions</span>
+    <h2 class="h-md" id="faqTitle" data-split>AI search optimization, <em>answered.</em></h2>
+    <div class="ast-faq-g">
+      <article class="rv">
+        <h3>What is AI search optimization (GEO or AEO)?</h3>
+        <p>Generative Engine Optimization (GEO) and Answer Engine Optimization (AEO) are names for making your website easy for AI-powered search tools such as ChatGPT search, Google AI Overviews, Gemini, Copilot and Perplexity to find, read and cite. Most of it is solid technical SEO: crawlable pages, clear structure, accurate metadata and content that answers real questions. Google says its AI features need no special markup, only pages that are indexed and eligible to show a snippet.</p>
+      </article>
+      <article class="rv">
+        <h3>Is this an official ChatGPT or Google score?</h3>
+        <p>No. This free AI website grader is Ignite Development’s own assessment, built on published guidance from the major search and AI providers. No AI company publishes an official readiness score, and none of them endorse this one.</p>
+      </article>
+      <article class="rv">
+        <h3>Should I block AI crawlers?</h3>
+        <p>It depends which ones. Search crawlers such as OAI-SearchBot (ChatGPT search), PerplexityBot and Googlebot let these tools find and cite your pages. Training crawlers such as GPTBot, Google-Extended and ClaudeBot collect content to train AI models. You can block training crawlers and still appear in AI search, and this test never penalizes you for blocking them.</p>
+      </article>
+      <article class="rv">
+        <h3>Do I need an llms.txt file?</h3>
+        <p>No. llms.txt is a proposed format, not an adopted standard, and Google has said its search doesn’t use it. We don’t score it.</p>
+      </article>
+      <article class="rv">
+        <h3>Will structured data or FAQ content get me into AI answers?</h3>
+        <p>Not on its own. Structured data and question-and-answer content make your site easier for machines to understand, and that’s why we check them. No markup guarantees that an AI tool will feature or recommend your business.</p>
+      </article>
+      <article class="rv">
+        <h3>Why couldn’t my website be fully analyzed?</h3>
+        <p>Some sites use firewalls or bot protection that turn away automated visitors, and some ask crawlers like ours not to visit in robots.txt, which we respect. When that happens we tell you what we couldn’t check, leave it out of your score and show the report’s coverage. If AI crawlers get the same treatment, it’s worth reviewing your security settings.</p>
+      </article>
+      <article class="rv">
+        <h3>What happens to the address I enter?</h3>
+        <p>We only fetch public pages, and we never log in or get around access controls. We save your results for 30 days so you can share the report link, and we keep a short-lived, anonymized record of requests to prevent abuse. See our <a href="/privacy">Privacy Policy</a>.</p>
+      </article>
+      <article class="rv">
+        <h3>Can Ignite fix what the test finds?</h3>
+        <p>Yes. We build and optimize websites around how each business works, including the technical and structural issues this test checks. <a href="/contact">Start a conversation</a> and we’ll go through your results with you.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://ignitedevelopment.net/ai-search-test#app","name":"AI Search Readiness Test","url":"https://ignitedevelopment.net/ai-search-test","description":"A free AI SEO checker that tests how well a website can be accessed and understood by AI-powered search tools such as ChatGPT search, Google AI Overviews, Gemini and Perplexity.","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"provider":{"@type":"Organization","name":"Ignite Development LLC","url":"https://ignitedevelopment.net/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://ignitedevelopment.net/"},{"@type":"ListItem","position":2,"name":"Free AI Search Test","item":"https://ignitedevelopment.net/ai-search-test"}]}]}</script>
+
+</main>
+<section class="endcta">
+  <a href="/contact" class="endcta-link">
+    <span class="endcta-kicker">Tell us how your business runs</span>
+    <span class="endcta-big">Start a conversation <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></span>
+  </a>
+</section>
+
+<footer class="foot">
+  <div class="foot-top">
+    <img src="/assets/img/mark-96.webp" alt="" width="48" height="48" loading="lazy">
+    <p class="foot-tag">Software Built Around Your Business.</p>
+  </div>
+  <div class="foot-cols">
+    <div><h2>Explore</h2><a href="/services">Services</a><a href="/portfolio">Portfolio</a><a href="/approach">Approach</a><a href="/pricing">Pricing</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/ai-search-test">Free AI Search Test</a></div>
+    <div><h2>Reach us</h2><a href="mailto:contact@ignitedevelopment.net">contact@ignitedevelopment.net</a><a href="https://www.linkedin.com/company/ignitedevelopment" target="_blank" rel="noopener">LinkedIn</a><span>New Hampshire</span></div>
+  </div>
+  <div class="foot-base"><span>&copy; <span data-year>2026</span> Ignite Development LLC</span><a href="/privacy">Privacy Policy</a></div>
+</footer>
+</body>
+</html>

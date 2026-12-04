@@ -1,5 +1,8 @@
-// Worker for the /meet availability scheduler. Everything else on the site is a
-// static asset and never reaches this code (see run_worker_first in wrangler.jsonc).
+// Worker for the /meet availability scheduler and the AI Search Readiness Test API
+// (/api/scan, see worker/scan/). Everything else on the site is a static asset and never
+// reaches this code (see run_worker_first in wrangler.jsonc).
+
+import { handleScan } from './scan/api.js';
 //
 // Public:  GET  /api/events/:code              event + responses (as the event allows)
 //          POST /api/events/:code/responses    add or update your availability
@@ -30,6 +33,10 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
+      // The AI Search Readiness Test has its own API and tables (worker/scan/).
+      if (url.pathname === '/api/scan' || url.pathname.startsWith('/api/scan/')) {
+        return withSecurityHeaders(await handleScan(request, env, url));
+      }
       if (url.pathname.startsWith('/api/')) {
         await ensureSchema(env);
         return withSecurityHeaders(await route(request, env, url));

@@ -61,6 +61,43 @@
 
   /* ---------- Contact form ---------- */
   const form = $('#contactForm');
+
+  // Arriving from an AI Search Readiness report (/contact?report=...&topic=meeting): offer to
+  // attach the report, and fill in a meeting request. The visitor can untick or edit both.
+  const params = new URLSearchParams(location.search);
+  if (form && (params.get('topic') === 'meeting' || params.has('report'))) {
+    const message = $('#message');
+    const rid = params.get('report');
+    const prefill = (host) => {
+      if (params.get('topic') !== 'meeting' || message.value) return;
+      message.value = `I'd like to schedule a free 20-minute meeting to review my AI Search Readiness results${host ? ` for ${host}` : ''}.`;
+      const subject = form.querySelector('input[name="_subject"]');
+      if (subject) subject.value = 'Meeting request (AI Search Test) from ignitedevelopment.net';
+    };
+    if (rid && /^[a-f0-9]{32}$/.test(rid)) {
+      fetch(`/api/scan/${rid}`, { headers: { accept: 'application/json' } })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          const report = data && data.status === 'done' ? data.report : null;
+          if (!report) return prefill('');
+          let host = report.url;
+          try { host = new URL(report.finalUrl || report.url).hostname.replace(/^www\./, ''); } catch {}
+          const scoreText = report.score === null ? 'grade withheld' : `${report.score}/100, ${report.grade}`;
+          const opt = $('#reportOpt');
+          const box = $('#reportShare');
+          const field = $('#reportField');
+          $('#reportLabel').textContent = `Include my AI Search Readiness report for ${host} (${scoreText}) so your team can review it before we talk.`;
+          field.value = `${location.origin}/ai-search-test?report=${rid} (${host}, ${scoreText})`;
+          const sync = () => { field.disabled = !box.checked; };
+          box.addEventListener('change', sync);
+          sync();
+          opt.hidden = false;
+          prefill(host);
+        })
+        .catch(() => prefill(''));
+    } else prefill('');
+  }
+
   if (form) {
     const status = $('#formStatus');
     const submit = form.querySelector('button[type=submit]');

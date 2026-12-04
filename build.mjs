@@ -11,9 +11,15 @@ cpSync(new URL('./public/', import.meta.url), dist, { recursive: true });
 
 // Fingerprint CSS/JS so they can be cached for a year and still update on deploy.
 const version = createHash('sha1')
-  .update(['site.css', 'site.js', 'meet.css', 'meet.js'].map((f) => read(`./public/assets/${f}`)).join(''))
+  .update(readdirSync(new URL('./public/assets/', import.meta.url)).filter((f) => /\.(css|js)$/.test(f)).sort().map((f) => read(`./public/assets/${f}`)).join(''))
   .digest('hex')
   .slice(0, 10);
+
+// Extra per-page <head> tags: "assets" loads public/assets/<name>.css and .js, "head" is raw markup.
+const extraHead = (meta) => [
+  ...(meta.assets || []).flatMap((a) => [`<link rel="stylesheet" href="assets/${a}.css?v={{v}}">`, `<script src="assets/${a}.js?v={{v}}" defer></script>`]),
+  meta.head || '',
+].filter(Boolean).join('\n');
 
 const expand = (html) =>
   html.replace(/\{\{>\s*([\w-]+)\s*\}\}/g, (_, name) => expand(read(`./src/partials/${name}.html`)));
@@ -31,17 +37,18 @@ for (const file of readdirSync(new URL('./src/pages/', import.meta.url))) {
   const url = slug === 'index' ? 'https://ignitedevelopment.net/' : `https://ignitedevelopment.net/${slug}`;
 
   const html = expand(layouts[meta.layout || 'site'])
+    .replace('{{head}}', extraHead(meta))
     .replaceAll('{{title}}', meta.title)
     .replaceAll('{{desc}}', meta.desc)
     .replaceAll('{{url}}', url)
     .replaceAll('{{v}}', version)
     .replace('{{robots}}', meta.noindex ? '<meta name="robots" content="noindex">' : '')
     .replace('{{endcta}}', meta.noCta ? '' : expand('{{> endcta}}'))
-    .replace(/\{\{cur:(\w+)\}\}/g, (_, n) => (n === slug ? ' aria-current="page"' : ''))
+    .replace(/\{\{cur:([\w-]+)\}\}/g, (_, n) => (n === slug ? ' aria-current="page"' : ''))
     .replace('{{body}}', body)
     // Link straight to clean URLs so production never spends a redirect on .html.
     .replace(/href="index\.html"/g, 'href="/"')
-    .replace(/href="(\w+)\.html(#[\w-]+)?"/g, 'href="/$1$2"')
+    .replace(/href="([\w-]+)\.html(#[\w-]+)?"/g, 'href="/$1$2"')
     .replace(/(href|src)="assets\//g, '$1="/assets/');
 
   writeFileSync(new URL(file, dist), html);

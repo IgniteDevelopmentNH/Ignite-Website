@@ -12,6 +12,10 @@
       <div class="f"><label for="last">Last name</label><input id="last" name="last_name" autocomplete="family-name" required></div>
       <div class="f"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
       <div class="f"><label for="company">Company <span>(optional)</span></label><input id="company" name="company" autocomplete="organization"></div>
+      <div class="f full report-opt" id="reportOpt" hidden>
+        <label class="check"><input type="checkbox" id="reportShare" checked> <span id="reportLabel">Include my AI Search Readiness report</span></label>
+        <input type="hidden" name="ai_search_report" id="reportField" disabled>
+      </div>
       <div class="f full"><label for="message">What would you like to improve?</label><textarea id="message" name="message" rows="4" placeholder="A rough idea is fine." required></textarea></div>
       <div class="hp" aria-hidden="true"><label for="gotcha">Leave this field empty</label><input id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off"></div>
       <input type="hidden" name="_subject" value="New inquiry from ignitedevelopment.net">
