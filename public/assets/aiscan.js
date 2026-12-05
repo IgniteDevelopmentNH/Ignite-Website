@@ -143,7 +143,7 @@
       h('span', { text: r.score === null ? 'No grade' : 'out of 100' }),
       r.grade ? h('span', { class: 'ast-grade', text: r.grade, 'aria-hidden': 'true' }) : null));
     ring.setAttribute('role', 'img');
-    ring.setAttribute('aria-label', r.score === null ? 'Overall score withheld' : `AI Search Readiness Score ${r.score} out of 100, grade ${r.grade}${r.rating ? `, ${r.rating}` : ''}, ${STATE_TEXT[status].toLowerCase()}`);
+    ring.setAttribute('aria-label', r.score === null ? 'Overall score withheld' : `AI Search Readiness Score ${r.score} out of 100, grade ${r.grade}${r.rating ? `, ${r.rating}` : ''}${v2 ? `, ${STATE_TEXT[status].toLowerCase()}` : ", methodology version 1"}`);
 
     const date = new Date(r.analyzedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
     const copyBtn = h('button', { class: 'btn btn-line', type: 'button', text: 'Copy report link' });
@@ -160,7 +160,7 @@
       h('div', { class: 'ast-meta-top' },
         h('span', { class: 'kick', style: 'margin:0', text: 'AI Search Readiness Score' }),
         r.rating ? h('span', { class: `ast-rating lvl-${lvl}`, text: r.rating }) : null,
-        h('span', { class: `ast-state s-${status}`, text: STATE_TEXT[status] })),
+        v2 ? h('span', { class: `ast-state s-${status}`, text: STATE_TEXT[status] }) : null),
       h('h2', { class: 'ast-site', text: hostOf(r.finalUrl || r.url) }),
       !v2 ? h('p', { class: 'ast-withheld', text: 'This report was produced with an earlier version of our methodology (version 1). Run the test again to see your results under the current methodology.' }) : null,
       r.withheld ? h('p', { class: 'ast-withheld', text: r.withheld }) : null,

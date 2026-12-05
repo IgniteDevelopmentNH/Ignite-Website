@@ -13,7 +13,7 @@
 // private network, VPC, Tunnel or metadata service attached, so there is nothing internal for
 // such a request to reach; the checks here are defense in depth on top of that.
 
-export const USER_AGENT = 'Mozilla/5.0 (compatible; IgniteAISearchTest/1.0; +https://ignitedevelopment.net/ai-search-test)';
+export const USER_AGENT = 'Mozilla/5.0 (compatible; IgniteAISearchTest/2.0; +https://ignitedevelopment.net/ai-search-test)';
 export const UA_TOKEN = 'IgniteAISearchTest';
 const MAX_HOPS = 5;
 const DOH = 'https://cloudflare-dns.com/dns-query';

@@ -1,0 +1,13 @@
+{
+  "name": "ai-search-test-fixtures",
+  "private": true,
+  "description": "Offline tests for the AI Search Readiness Test engine (worker/scan). Not deployed.",
+  "type": "module",
+  "scripts": {
+    "test": "node extract.test.mjs && node fixtures.mjs"
+  },
+  "devDependencies": {
+    "@miniflare/html-rewriter": "2.14.4",
+    "undici": "5.28.4"
+  }
+}
